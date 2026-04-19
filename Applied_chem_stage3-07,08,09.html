@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electrochemical Sensors & Sustainable Chemistry</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #eeede8;
+      --text-primary: #1a1a18;
+      --text-secondary: #555551;
+      --text-tertiary: #888780;
+      --border: rgba(0,0,0,0.12);
+      --border-strong: rgba(0,0,0,0.25);
+      --info-bg: #e6f1fb;
+      --info-text: #185fa5;
+      --success-bg: #eaf3de;
+      --success-text: #3b6d11;
+      --warn-bg: #faeeda;
+      --warn-text: #854f0b;
+      --danger-bg: #fcebeb;
+      --danger-text: #a32d2d;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg-secondary: #252523;
+        --bg-tertiary: #2e2e2b;
+        --text-primary: #f0efe8;
+        --text-secondary: #a8a8a0;
+        --text-tertiary: #666660;
+        --border: rgba(255,255,255,0.1);
+        --border-strong: rgba(255,255,255,0.22);
+        --info-bg: #042c53;
+        --info-text: #85b7eb;
+        --success-bg: #173404;
+        --success-text: #c0dd97;
+        --warn-bg: #412402;
+        --warn-text: #fac775;
+        --danger-bg: #501313;
+        --danger-text: #f09595;
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .page-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-left: 0.5px solid var(--border);
+      border-right: 0.5px solid var(--border);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 52px;
+    }
+    .nav-brand {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem 3rem;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin-bottom: 1rem;
+    }
+    .hero-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin: 0 auto 2rem;
+      line-height: 1.7;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .status-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+    }
+    .dot-green { background: #3b6d11; }
+    .dot-amber { background: #ba7517; }
+    .dot-red   { background: #a32d2d; }
+
+    /* SECTIONS */
+    .section {
+      padding: 2.5rem 2rem;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 1.5rem;
+    }
+    .section-intro {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      max-width: 620px;
+    }
+
+    /* METRICS */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 1.75rem;
+    }
+    .metric-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+    .metric-value {
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+    .metric-unit {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-left: 2px;
+    }
+    .metric-status {
+      font-size: 11px;
+      margin-top: 5px;
+    }
+    .status-ok     { color: #3b6d11; }
+    .status-danger { color: #a32d2d; }
+
+    /* CHART CONTROLS */
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .ctrl-btn {
+      font-size: 12px;
+      padding: 6px 16px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .ctrl-btn:hover  { background: var(--bg-secondary); }
+    .ctrl-btn.active { background: var(--bg-secondary); border-color: var(--border-strong); }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      margin-bottom: 0.75rem;
+    }
+    .chart-note {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 1.5;
+    }
+
+    /* SIMULATOR */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+    @media (max-width: 560px) { .sim-grid { grid-template-columns: 1fr; } }
+
+    .sim-param-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .sim-param-value {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--text-primary);
+    }
+    .sim-limit {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 5px;
+    }
+
+    .result-box {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+    .result-box-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+    .verdict {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+    .verdict-ok     { background: var(--success-bg); color: var(--success-text); }
+    .verdict-warn   { background: var(--warn-bg);    color: var(--warn-text);    }
+    .verdict-danger { background: var(--danger-bg);  color: var(--danger-text);  }
+    .result-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 8px;
+    }
+    .result-text:last-child { margin-bottom: 0; }
+
+    /* HOW IT WORKS */
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .how-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .how-card:hover   { border-color: var(--border-strong); }
+    .how-card.active  { border: 1.5px solid var(--info-text); }
+    .how-num          { font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px; }
+    .how-title        { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+    .how-body         { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+    .how-detail {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      min-height: 80px;
+      transition: opacity 0.2s;
+    }
+
+    /* SUSTAINABILITY */
+    .sustain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .sustain-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+    .sustain-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .sustain-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: var(--radius-md);
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 2.5rem 2rem;
+      text-align: center;
+      border-top: 0.5px solid var(--border);
+    }
+    .footer-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+    }
+    .footer-names {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .footer-course {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- NAV -->
+  <nav>
+    <span class="nav-brand">AquaSense — Electrochemical Monitoring</span>
+    <ul class="nav-links">
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#simulator">Simulator</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#why">Sustainability</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <p class="hero-eyebrow">Achem Presentation — Sustainable Chemistry</p>
+    <h1>Electrochemical Sensors<br>&amp; Water Quality Monitoring</h1>
+    <p class="hero-sub">How modern electrochemical sensors detect pollutants in real time — protecting ecosystems without consuming reagents or generating chemical waste.</p>
+    <div class="status-bar">
+      <span class="status-chip"><span class="dot dot-green"></span>River Station A — Live</span>
+      <span class="status-chip"><span class="dot dot-amber"></span>Industrial Outlet — Warning</span>
+      <span class="status-chip"><span class="dot dot-red"></span>Coastal Site C — Alert</span>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="section" id="dashboard">
+    <p class="section-label">Live Sensor Readings — River Station A</p>
+    <div class="metrics-grid" id="metricsGrid"></div>
+    <div class="controls">
+      <button class="ctrl-btn active" onclick="setParam(this,'pH')">pH</button>
+      <button class="ctrl-btn" onclick="setParam(this,'DO')">Dissolved O₂</button>
+      <button class="ctrl-btn" onclick="setParam(this,'Lead')">Lead (Pb)</button>
+      <button class="ctrl-btn" onclick="setParam(this,'Nitrate')">Nitrate</button>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="trendChart" role="img" aria-label="Time series chart of selected water quality parameter over the past 12 hours">Sensor trend data over 12 hours.</canvas>
+    </div>
+    <p class="chart-note">Readings update every 5 seconds. Electrochemical sensors measure electrical signals produced by chemical reactions at electrode surfaces — no lab required, no chemical reagents consumed.</p>
+  </div>
+
+  <!-- SIMULATOR -->
+  <div class="section" id="simulator">
+    <p class="section-label">Pollution Scenario Simulator</p>
+    <p class="section-intro">Adjust the sliders below to simulate a factory discharge upstream. The sensor array evaluates each parameter against WHO guidelines in real time and explains which sensor type is responsible for that detection.</p>
+    <div class="sim-grid">
+      <div>
+        <p class="sim-param-label">Lead concentration (µg/L)</p>
+        <p class="sim-param-value" id="pbVal">5</p>
+        <input type="range" min="0" max="100" value="5" step="1" oninput="updateSim('pb', this.value)">
+        <p class="sim-limit">WHO limit: 10 µg/L</p>
+      </div>
+      <div>
+        <p class="sim-param-label">Nitrate concentration (mg/L)</p>
+        <p class="sim-param-value" id="noVal">22</p>
+        <input type="range" min="0" max="100" value="22" step="1" oninput="updateSim('no', this.value)">
+        <p class="sim-limit">WHO limit: 50 mg/L</p>
+      </div>
+      <div>
+        <p class="sim-param-label">pH level</p>
+        <p class="sim-param-value" id="phVal">7.2</p>
+        <input type="range" min="20" max="120" value="72" step="1" oninput="updateSim('ph', this.value)">
+        <p class="sim-limit">Safe range: 6.5 – 8.5</p>
+      </div>
+      <div>
+        <p class="sim-param-label">Dissolved oxygen (mg/L)</p>
+        <p class="sim-param-value" id="doVal">7</p>
+        <input type="range" min="0" max="14" value="7" step="1" oninput="updateSim('do', this.value)">
+        <p class="sim-limit">Healthy minimum: 6 mg/L</p>
+      </div>
+    </div>
+    <div class="result-box">
+      <p class="result-box-title">Sensor Analysis</p>
+      <div id="simResult"></div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section" id="how">
+    <p class="section-label">How Electrochemical Sensors Work</p>
+    <p class="section-intro">These sensors convert a chemical interaction at an electrode surface into a measurable electrical signal. Select a sensor type below to understand the underlying mechanism.</p>
+    <div class="how-grid">
+      <div class="how-card active" id="hwc-0" onclick="selectHow(0)">
+        <p class="how-num">01</p>
+        <p class="how-title">Potentiometric</p>
+        <p class="how-body">Measures voltage at zero current. Used for pH and ion detection.</p>
+      </div>
+      <div class="how-card" id="hwc-1" onclick="selectHow(1)">
+        <p class="how-num">02</p>
+        <p class="how-title">Amperometric</p>
+        <p class="how-body">Measures current at fixed potential. Ideal for dissolved oxygen and heavy metals.</p>
+      </div>
+      <div class="how-card" id="hwc-2" onclick="selectHow(2)">
+        <p class="how-num">03</p>
+        <p class="how-title">Conductometric</p>
+        <p class="how-body">Measures solution conductivity. Detects ionic pollutants like nitrates and chlorides.</p>
+      </div>
+      <div class="how-card" id="hwc-3" onclick="selectHow(3)">
+        <p class="how-num">04</p>
+        <p class="how-title">Voltammetric</p>
+        <p class="how-body">Scans voltage to identify trace metals. Detects parts-per-billion concentrations.</p>
+      </div>
+    </div>
+    <div class="how-detail" id="howDetail">A potentiometric sensor uses a selective membrane electrode (like a glass electrode for pH). The potential difference generated follows the Nernst equation: E = E° + (RT/nF) × ln[ion]. No power is consumed during measurement — making it a clean, passive detection method ideal for continuous field deployment in rivers, lakes, and coastal waters.</div>
+  </div>
+
+  <!-- SUSTAINABILITY -->
+  <div class="section" id="why">
+    <p class="section-label">The Sustainability Advantage</p>
+    <p class="section-intro">Electrochemical sensors represent a paradigm shift in environmental chemistry — replacing destructive, reagent-heavy lab analysis with clean, continuous, in-situ detection.</p>
+    <div class="sustain-grid">
+      <div class="sustain-card">
+        <p class="sustain-name">Zero Reagent Consumption</p>
+        <p class="sustain-desc">Traditional chemical testing requires reagents that generate secondary waste. Electrochemical sensors require only the electrode and the sample — nothing is added to the environment.</p>
+        <span class="tag">Green chemistry</span>
+      </div>
+      <div class="sustain-card">
+        <p class="sustain-name">Continuous Monitoring</p>
+        <p class="sustain-desc">Unlike batch lab testing, sensors deployed permanently in waterways catch pollution events the moment they occur — not days later when the damage is irreversible.</p>
+        <span class="tag">Real-time response</span>
+      </div>
+      <div class="sustain-card">
+        <p class="sustain-name">Low Energy Footprint</p>
+        <p class="sustain-desc">Many electrochemical sensors operate on microwatt-level energy, enabling solar or battery deployment in remote ecosystems with no grid access and no carbon footprint.</p>
+        <span class="tag">Low power</span>
+      </div>
+      <div class="sustain-card">
+        <p class="sustain-name">Miniaturisation</p>
+        <p class="sustain-desc">Modern fabrication allows sensor arrays the size of a fingernail. Entire multi-parameter labs can be embedded in a single chip — deployable at massive scale across entire river systems.</p>
+        <span class="tag">Nanotechnology</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p class="footer-eyebrow">Presented by</p>
+    <p class="footer-names">Namra Darji &nbsp;·&nbsp; Mahir Dhami &nbsp;·&nbsp; Krish Dhokia</p>
+    <p class="footer-course">First Year &nbsp;·&nbsp; Achem Presentation &nbsp;·&nbsp; Sustainable Chemistry</p>
+  </footer>
+
+</div>
+
+<script>
+  /* ─── DATA ─── */
+  const paramConfig = {
+    pH:      { label: 'pH',              color: '#185FA5', min: 5.5, max: 9.5, safe: [6.5, 8.5], unit: '',     dec: 1 },
+    DO:      { label: 'Dissolved O₂',    color: '#0F6E56', min: 1,   max: 13,  safe: [6,   14],  unit: 'mg/L', dec: 1 },
+    Lead:    { label: 'Lead (Pb)',        color: '#993C1D', min: 0,   max: 30,  safe: [0,   10],  unit: 'µg/L', dec: 1 },
+    Nitrate: { label: 'Nitrate',          color: '#854F0B', min: 0,   max: 80,  safe: [0,   50],  unit: 'mg/L', dec: 0 },
+  };
+
+  const liveData = { pH: 7.4, DO: 8.1, Lead: 4.2, Nitrate: 18 };
+
+  function makeHistory(base, min, max, n = 12) {
+    let v = base, arr = [];
+    for (let i = 0; i < n; i++) {
+      v = Math.max(min, Math.min(max, v + (Math.random() - 0.5) * (max - min) * 0.07));
+      arr.push(+v.toFixed(2));
+    }
+    return arr;
+  }
+
+  const histories = {
+    pH:      makeHistory(7.4, 6,  9,  12),
+    DO:      makeHistory(8.1, 4,  12, 12),
+    Lead:    makeHistory(4.2, 0,  20, 12),
+    Nitrate: makeHistory(18,  5,  60, 12),
+  };
+
+  const hours = Array.from({ length: 12 }, (_, i) => {
+    const h = (new Date().getHours() - 11 + i + 24) % 24;
+    return `${String(h).padStart(2,'0')}:00`;
+  });
+
+  /* ─── METRICS ─── */
+  function renderMetrics() {
+    const labels = { pH: 'pH', DO: 'Dissolved O₂', Lead: 'Lead (Pb)', Nitrate: 'Nitrate' };
+    const units  = { pH: '',   DO: 'mg/L',          Lead: 'µg/L',      Nitrate: 'mg/L'   };
+    const safe   = { pH: [6.5,8.5], DO: [6,14], Lead: [0,10], Nitrate: [0,50] };
+    let html = '';
+    for (const k of ['pH','DO','Lead','Nitrate']) {
+      const v = liveData[k];
+      const ok = v >= safe[k][0] && v <= safe[k][1];
+      html += `<div class="metric-card">
+        <p class="metric-label">${labels[k]}</p>
+        <p class="metric-value">${v.toFixed(k === 'Nitrate' ? 0 : 1)}<span class="metric-unit">${units[k]}</span></p>
+        <p class="metric-status ${ok ? 'status-ok' : 'status-danger'}">${ok ? 'Within safe range' : 'Exceeds WHO limit'}</p>
+      </div>`;
+    }
+    document.getElementById('metricsGrid').innerHTML = html;
+  }
+
+  /* ─── TREND CHART ─── */
+  let activeParam = 'pH';
+  let trendChart;
+
+  function initChart() {
+    const cfg = paramConfig[activeParam];
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    trendChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: hours,
+        datasets: [{
+          label: cfg.label,
+          data: histories[activeParam],
+          borderColor: cfg.color,
+          backgroundColor: cfg.color + '1a',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 3,
+          pointBackgroundColor: cfg.color,
+          borderWidth: 1.5,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            grid: { color: 'rgba(128,128,128,0.08)' },
+            ticks: { font: { size: 11 }, color: '#888780', autoSkip: false, maxRotation: 45 }
+          },
+          y: {
+            min: cfg.min, max: cfg.max,
+            grid: { color: 'rgba(128,128,128,0.08)' },
+            ticks: { font: { size: 11 }, color: '#888780' }
+          }
+        }
+      }
+    });
+  }
+
+  function setParam(btn, p) {
+    activeParam = p;
+    document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cfg = paramConfig[p];
+    trendChart.data.datasets[0].data           = histories[p];
+    trendChart.data.datasets[0].borderColor    = cfg.color;
+    trendChart.data.datasets[0].backgroundColor = cfg.color + '1a';
+    trendChart.data.datasets[0].pointBackgroundColor = cfg.color;
+    trendChart.data.datasets[0].label          = cfg.label;
+    trendChart.options.scales.y.min            = cfg.min;
+    trendChart.options.scales.y.max            = cfg.max;
+    trendChart.update();
+  }
+
+  function tickLive() {
+    const bounds = { pH: [6,9], DO: [2,12], Lead: [0,25], Nitrate: [5,70] };
+    for (const k of ['pH','DO','Lead','Nitrate']) {
+      liveData[k] = Math.max(bounds[k][0], Math.min(bounds[k][1],
+        liveData[k] + (Math.random() - 0.5) * 0.4));
+      histories[k].shift();
+      histories[k].push(+liveData[k].toFixed(2));
+    }
+    if (trendChart) {
+      trendChart.data.datasets[0].data = histories[activeParam];
+      trendChart.update('none');
+    }
+    renderMetrics();
+  }
+
+  /* ─── SIMULATOR ─── */
+  let simPb = 5, simNo = 22, simPh = 72, simDo = 7;
+
+  function updateSim(type, val) {
+    val = parseInt(val);
+    if (type === 'pb') { simPb = val; document.getElementById('pbVal').textContent = val; }
+    if (type === 'no') { simNo = val; document.getElementById('noVal').textContent = val; }
+    if (type === 'ph') { simPh = val; document.getElementById('phVal').textContent = (val / 10).toFixed(1); }
+    if (type === 'do') { simDo = val; document.getElementById('doVal').textContent = val; }
+    evalSim();
+  }
+
+  function evalSim() {
+    const issues = [];
+    let severity = 'ok';
+
+    if (simPb > 10) {
+      issues.push(`Lead at ${simPb} µg/L exceeds the WHO limit of 10 µg/L. A voltammetric stripping sensor detects this by accumulating lead ions on the working electrode, then re-dissolving them — producing a sharp current peak that identifies and quantifies the metal precisely.`);
+      severity = 'danger';
+    }
+    if (simNo > 50) {
+      issues.push(`Nitrate at ${simNo} mg/L exceeds the WHO limit of 50 mg/L. Conductometric and ion-selective electrode sensors flag the eutrophication risk — excess nitrate depletes dissolved oxygen, triggering algal blooms that suffocate aquatic life.`);
+      if (severity !== 'danger') severity = 'warn';
+    }
+    const ph = simPh / 10;
+    if (ph < 6.5 || ph > 8.5) {
+      issues.push(`pH ${ph.toFixed(1)} is outside the safe range of 6.5–8.5. The potentiometric glass electrode responds within milliseconds, triggering upstream automated neutralisation protocols before the plume reaches populated intake points.`);
+      if (severity !== 'danger') severity = 'warn';
+    }
+    if (simDo < 6) {
+      issues.push(`Dissolved oxygen at ${simDo} mg/L is below the healthy minimum of 6 mg/L. The Clark amperometric electrode detects this drop, signalling hypoxic conditions incompatible with most fish species and triggering immediate aeration responses.`);
+      severity = 'danger';
+    }
+
+    let html = '';
+    if (issues.length === 0) {
+      html = `<span class="verdict verdict-ok">All parameters within safe limits</span>
+              <p class="result-text">The electrochemical sensor array reports no violations. The water body is within WHO guidelines across all monitored parameters. Sensors remain in passive standby — consuming minimal power until the next anomaly is detected.</p>`;
+    } else {
+      const vClass = severity === 'danger' ? 'verdict-danger' : 'verdict-warn';
+      const vText  = severity === 'danger' ? 'Critical violation detected' : 'Advisory threshold exceeded';
+      html = `<span class="verdict ${vClass}">${vText}</span>`;
+      issues.forEach(i => { html += `<p class="result-text">${i}</p>`; });
+      html += `<p class="result-text" style="margin-top:8px; font-style:italic; opacity:0.85;">The sensor array has triggered an automated alert to the monitoring authority. All readings are timestamped and logged — no human intervention required for detection or escalation.</p>`;
+    }
+    document.getElementById('simResult').innerHTML = html;
+  }
+
+  /* ─── HOW IT WORKS ─── */
+  const howDetails = [
+    'A potentiometric sensor uses a selective membrane electrode (like a glass electrode for pH). The potential difference generated follows the Nernst equation: E = E° + (RT/nF) × ln[ion]. No power is consumed during measurement — making it a clean, passive detection method ideal for continuous field deployment in rivers, lakes, and coastal monitoring stations.',
+    'An amperometric sensor applies a fixed potential between a working and reference electrode. The target molecule undergoes oxidation or reduction at the electrode surface, generating a current proportional to its concentration. The Clark electrode — invented in 1956 — pioneered this approach for dissolved oxygen and remains the gold standard for aquatic oxygen monitoring today.',
+    'Conductometric sensors measure the ability of a solution to carry electrical current between two inert electrodes. As ionic pollutants like nitrates, phosphates, or chlorides increase, conductivity rises in a predictable linear relationship. Simple, robust, and requiring no reagents — ideal for high-frequency monitoring at industrial discharge points.',
+    'Voltammetric sensors scan across a range of applied potentials and record the resulting current. Each metal species produces a characteristic current peak at a specific voltage, enabling simultaneous identification and quantification of multiple metals. Stripping voltammetry — where metal ions are first pre-concentrated on the electrode — can detect lead, cadmium, and arsenic at parts-per-billion levels in just minutes.',
+  ];
+
+  function selectHow(i) {
+    document.querySelectorAll('.how-card').forEach((c, j) => {
+      c.classList.toggle('active', i === j);
+    });
+    const detail = document.getElementById('howDetail');
+    detail.style.opacity = '0';
+    setTimeout(() => {
+      detail.textContent = howDetails[i];
+      detail.style.opacity = '1';
+    }, 120);
+  }
+
+  /* ─── INIT ─── */
+  renderMetrics();
+  initChart();
+  evalSim();
+  setInterval(tickLive, 5000);
+</script>
+</body>
+</html>
